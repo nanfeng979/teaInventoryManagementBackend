@@ -81,3 +81,45 @@
 ### 2.4 删除茶叶
 *   **Endpoint**: `DELETE /teas/{id}/`
 *   **Response**: 204 No Content
+
+## 3. 销售订单 (Orders)
+
+### 3.1 创建销售订单
+*   **Endpoint**: `POST /orders/`
+*   **Description**: 
+    1. 接收订单数据。
+    2. 后端需校验库存是否充足。
+    3. 扣减对应茶叶库存。
+    4. 创建订单记录。
+    5. 返回创建后的订单详情。
+*   **Body**:
+    ```json
+    {
+      "customer_id": null,        // 可选，后续扩展用，目前传 null
+      "total_amount": "1600.00",  // 订单总金额 (前端计算传给后端校验，或仅作记录)
+      "actual_received": "1600.00", // 实收金额
+      "payment_method": "wechat", // 支付方式: wechat, alipay, cash, other
+      "note": "备注信息",          // 可选
+      "items": [
+        {
+          "tea_id": 1,
+          "quantity": 2,          // 销售数量
+          "price_at_sale": "800.00" // 销售时的单价 (允许改价)
+        },
+        {
+          "tea_id": 2,
+          "quantity": 1,
+          "price_at_sale": "50.00"
+        }
+      ]
+    }
+    ```
+*   **Response**:
+    ```json
+    {
+      "id": 101,
+      "order_no": "ORD202601170001",
+      "created_at": "2026-01-17T12:00:00Z",
+      ...
+    }
+    ```

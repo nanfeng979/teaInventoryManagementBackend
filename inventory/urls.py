@@ -1,9 +1,10 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import TeaViewSet, health_check
+from .views import TeaViewSet, OrderViewSet, health_check
 
 router = DefaultRouter()
 router.register(r'teas', TeaViewSet)
+router.register(r'orders', OrderViewSet)
 
 urlpatterns = [
     # Custom health check can be kept here or separately, but it's not resource based.
