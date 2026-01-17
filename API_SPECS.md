@@ -123,3 +123,57 @@
       ...
     }
     ```
+
+### 3.2 获取订单列表
+*   **Endpoint**: `GET /orders/`
+*   **Query Params**:
+    *   `page`: 页码 (默认 1)
+    *   `page_size`: 每页数量 (默认 20)
+*   **Response**:
+    ```json
+    {
+      "count": 100,
+      "next": "...",
+      "previous": null,
+      "results": [
+        {
+          "id": 101,
+          "order_no": "ORD...",
+          "total_amount": "1600.00",
+          "actual_received": "1600.00",
+          "created_at": "...",
+          "note": "备注",
+          "customer_name": "散客" // 如果有 customer
+        },
+        ...
+      ]
+    }
+    ```
+
+### 3.3 获取订单详情
+*   **Endpoint**: `GET /orders/{id}/`
+*   **Response**: 包含 `items` 列表的完整对象。
+    ```json
+    {
+      "id": 101,
+      "items": [
+        {
+          "tea_name": "西湖龙井",
+          "quantity": 1,
+          "price_at_sale": "800.00"
+        }
+      ],
+      ...
+    }
+    ```
+
+### 3.4 修改订单 (仅备注)
+*   **Endpoint**: `PATCH /orders/{id}/`
+*   **Description**: 目前 MVP 阶段仅允许修改备注。数据修正请走“冲红/退单”流程(暂未实现)。
+*   **Body**:
+    ```json
+    {
+      "note": "老张说下周二给钱"
+    }
+    ```
+*   **Response**: Updated Order Object

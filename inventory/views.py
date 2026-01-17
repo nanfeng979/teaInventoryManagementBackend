@@ -1,12 +1,18 @@
 from django.shortcuts import render
 from django.http import JsonResponse
 from rest_framework import viewsets, filters, mixins
+from rest_framework.pagination import PageNumberPagination
 from .models import Tea, Order
-from .serializers import TeaSerializer, OrderSerializer
+from .serializers import TeaSerializer, OrderSerializer, OrderUpdateSerializer
 
 # Create your views here.
 def health_check(request):
     return JsonResponse({'status': 'ok', 'message': 'Tea Inventory Backend is running!'})
+
+class StandardResultsSetPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = 'page_size'
+    max_page_size = 1000
 
 class TeaViewSet(viewsets.ModelViewSet):
     """
@@ -19,6 +25,7 @@ class TeaViewSet(viewsets.ModelViewSet):
     serializer_class = TeaSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['name', 'category']
+    pagination_class = None # Explicitly disable pagination for Tea list as per spec
 
     def destroy(self, request, *args, **kwargs):
         from django.db.models.deletion import ProtectedError
@@ -32,14 +39,33 @@ class TeaViewSet(viewsets.ModelViewSet):
 class OrderViewSet(mixins.CreateModelMixin,
                    mixins.RetrieveModelMixin,
                    mixins.ListModelMixin,
+                   mixins.UpdateModelMixin,
                    viewsets.GenericViewSet):
     """
     API endpoint for Sales Orders.
     Supports Create (with inventory check), List and Retrieve.
-    Update/Delete are disabled for data integrity in this simple version (restocking logic required).
+    Update is restricted to 'note' field via OrderUpdateSerializer.
     """
     queryset = Order.objects.all()
-    serializer_class = OrderSerializer
     ordering_fields = ['created_at']
+    pagination_class = StandardResultsSetPagination
+
+    def get_serializer_class(self):
+        if self.action in ['update', 'partial_update']:
+            return OrderUpdateSerializer
+        return OrderSerializer
+
+    def update(self, request, *args, **kwargs):
+        from rest_framework.response import Response
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+
+        if getattr(instance, '_prefetched_objects_cache', None):
+            instance._prefetched_objects_cache = {}
+
+        return Response(OrderSerializer(instance).data)
 
 
