@@ -14,10 +14,20 @@ class TeaViewSet(viewsets.ModelViewSet):
     Standard CRUD is handled by ModelViewSet.
     search query param is handled by SearchFilter.
     """
+
     queryset = Tea.objects.all()
     serializer_class = TeaSerializer
     filter_backends = [filters.SearchFilter]
     search_fields = ['name', 'category']
+
+    def destroy(self, request, *args, **kwargs):
+        from django.db.models.deletion import ProtectedError
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return JsonResponse({
+                "detail": "该茶叶已被订单引用，无法删除。如需删除请先删除相关订单。"
+            }, status=400)
 
 class OrderViewSet(mixins.CreateModelMixin,
                    mixins.RetrieveModelMixin,
