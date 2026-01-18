@@ -1,7 +1,7 @@
 # 茶叶进销存 API 接口规范
 
-> 版本: v1.0
-> 最后更新: 2026-01-17
+> 版本: v1.1
+> 最后更新: 2026-01-18
 > 说明: 请后端除了实现逻辑外，注意 CORS 跨域配置。涉及金额字段请统一使用 String 类型传输（保留两位小数），前端负责计算显示，后端负责精准存储 (Decimal)。
 
 ## 1. 通用约定
@@ -156,6 +156,8 @@
       ]
     }
     ```
+
+Note: Some existing backends may currently return only `customer_id` (number) in order objects. For front-end consistency we require the API to return a `customer` object with at least `id` and `name` fields in list and detail responses. Servers should continue to accept `customer_id` in create/update requests; when returning orders, include the nested `customer` object (or `null` if none).
 
 ### 3.3 获取订单详情
 *   **Endpoint**: `GET /orders/{id}/`

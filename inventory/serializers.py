@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.db import transaction
-from .models import Tea, Order, OrderItem
+from .models import Tea, Order, OrderItem, Customer
 
 class TeaSerializer(serializers.ModelSerializer):
     cost_price = serializers.DecimalField(max_digits=10, decimal_places=2, coerce_to_string=True)
@@ -23,14 +23,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class CustomerSerializer(serializers.ModelSerializer):
     class Meta:
-        model = getattr(globals().get('Customer', None), '__class__', None) or None
-        # We'll import Customer lazily to avoid circular import issues in editor; declare fields generically below if needed.
-        # But to be safe, import directly if available.
-        try:
-            from .models import Customer as _Customer
-            model = _Customer
-        except Exception:
-            model = None
+        model = Customer
         fields = ['id', 'name', 'phone', 'note', 'created_at']
         read_only_fields = ['id', 'created_at']
 
@@ -38,11 +31,24 @@ class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
     total_amount = serializers.DecimalField(max_digits=10, decimal_places=2, coerce_to_string=True)
     actual_received = serializers.DecimalField(max_digits=10, decimal_places=2, coerce_to_string=True)
+    # Return nested customer object for responses
+    customer = serializers.SerializerMethodField(read_only=True)
+    # Accept customer_id on write (create/update)
+    customer_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = Order
-        fields = ['id', 'order_no', 'customer_id', 'total_amount', 'actual_received', 'payment_method', 'note', 'items', 'created_at']
+        fields = ['id', 'order_no', 'customer', 'customer_id', 'total_amount', 'actual_received', 'payment_method', 'note', 'items', 'created_at']
         read_only_fields = ['id', 'order_no', 'created_at']
+
+    def get_customer(self, obj):
+        if not obj.customer_id:
+            return None
+        try:
+            customer = Customer.objects.get(pk=obj.customer_id)
+        except Customer.DoesNotExist:
+            return None
+        return CustomerSerializer(customer).data
 
     def create(self, validated_data):
         items_data = validated_data.pop('items')
