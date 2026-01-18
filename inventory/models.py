@@ -28,6 +28,12 @@ class Order(models.Model):
         ('other', '其他'),
     )
 
+    STATUS_CHOICES = (
+        ('active', 'Active'),
+        ('voided', 'Voided'),
+        ('deleted', 'Deleted'),
+    )
+
     order_no = models.CharField(max_length=50, unique=True, editable=False, verbose_name="订单编号")
     customer_id = models.IntegerField(null=True, blank=True, verbose_name="客户ID")
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'), verbose_name="订单总额")
@@ -35,6 +41,11 @@ class Order(models.Model):
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS, default='wechat', verbose_name="支付方式")
     note = models.TextField(blank=True, null=True, verbose_name="备注")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")
+    # Voiding / audit fields
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active', verbose_name="状态")
+    voided_at = models.DateTimeField(blank=True, null=True, verbose_name="作废时间")
+    void_reason = models.TextField(blank=True, null=True, verbose_name="作废原因")
+    voided_by = models.IntegerField(blank=True, null=True, verbose_name="作废人ID")
 
     class Meta:
         verbose_name = "销售订单"

@@ -133,6 +133,8 @@
 *   **Query Params**:
     *   `page`: 页码 (默认 1)
     *   `page_size`: 每页数量 (默认 20)
+  *   `include_voided` (可选，默认 `false`): 是否包含已作废订单。默认情况下列表不返回 `status == "voided"` 的订单以避免在日常视图中展示已作废记录。
+  *   `status` (可选): 按 `status` 过滤，例如 `active`, `voided`, `deleted`。当同时提供 `include_voided=true` 与 `status` 时，以 `status` 为准。
 *   **Response**:
     ```json
     {
@@ -159,6 +161,8 @@
 
 Note: Some existing backends may currently return only `customer_id` (number) in order objects. For front-end consistency we require the API to return a `customer` object with at least `id` and `name` fields in list and detail responses. Servers should continue to accept `customer_id` in create/update requests; when returning orders, include the nested `customer` object (or `null` if none).
 
+Behavior note: By default the list endpoint MUST NOT include orders with `status: "voided"`. To retrieve voided orders the client must set `include_voided=true` or provide an explicit `status=voided` filter. This keeps the default user-facing order list clean while still allowing audit or admin views to fetch voided records.
+
 ### 3.3 获取订单详情
 *   **Endpoint**: `GET /orders/{id}/`
 *   **Response**: 包含 `items` 列表的完整对象。
@@ -179,6 +183,31 @@ Note: Some existing backends may currently return only `customer_id` (number) in
       ...
     }
     ```
+
+### 3.4 删除 / 作废订单（建议）
+
+删除订单会影响库存和财务记录，建议后端不直接做物理删除，而是提供“作废/冲红”接口以保证可审计并安全回滚库存。下面为两种推荐实现方式（优先使用作废/冲红）：
+
+- 作废：
+  - **Endpoint**: `POST /orders/{id}/void/`
+  - **Description**: 将订单标记为 `void` / `cancelled`，并在同一事务内回滚（增加）对应茶叶库存；保留订单记录（只读），并记录作废人、作废时间与原因。
+  - **Body**:
+    ```json
+    {
+      "reason": "手动冲红：退货/录入错误",
+      "performed_by": 1 // 可选，后端也可从登录态获取
+    }
+    ```
+  - **Success Response**: `200 OK` 返回被更新的订单对象，包含 `status: "void"`、`voided_at`、`void_reason` 等字段。
+
+**重要说明 / 后端要求**:
+- 推荐返回的订单对象包含以下额外字段（当适用）：
+  - `status`：`active` | `voided` | `deleted`
+  - `voided_at`：ISO 时间字符串
+  - `void_reason`：字符串
+  - `voided_by`：用户对象或 id
+
+前端实现提示：收银端/订单列表应调用 `POST /orders/{id}/void/`（或项目约定的等价接口），并在成功后刷新列表。前端不要直接删除订单记录；若调用 `DELETE`，应与后端确认是否回滚库存并记录日志。
 
 ## 5. 客户管理 (Customers)
 

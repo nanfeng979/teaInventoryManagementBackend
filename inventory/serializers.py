@@ -38,8 +38,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ['id', 'order_no', 'customer', 'customer_id', 'total_amount', 'actual_received', 'payment_method', 'note', 'items', 'created_at']
-        read_only_fields = ['id', 'order_no', 'created_at']
+        fields = ['id', 'order_no', 'customer', 'customer_id', 'total_amount', 'actual_received', 'payment_method', 'note', 'items', 'created_at', 'status', 'voided_at', 'void_reason', 'voided_by']
+        read_only_fields = ['id', 'order_no', 'created_at', 'status', 'voided_at', 'void_reason', 'voided_by']
 
     def get_customer(self, obj):
         if not obj.customer_id:
