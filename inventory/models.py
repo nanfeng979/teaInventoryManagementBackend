@@ -69,3 +69,19 @@ class OrderItem(models.Model):
     def __str__(self):
         return f"{self.order.order_no} - {self.tea.name}"
 
+
+class Customer(models.Model):
+    name = models.CharField(max_length=100, verbose_name="客户姓名")
+    phone = models.CharField(max_length=30, blank=True, verbose_name="手机号")
+    note = models.TextField(blank=True, null=True, verbose_name="备注")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="更新时间")
+
+    class Meta:
+        verbose_name = "客户"
+        verbose_name_plural = verbose_name
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.name} ({self.phone})"
+

@@ -2,8 +2,8 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from rest_framework import viewsets, filters, mixins
 from rest_framework.pagination import PageNumberPagination
-from .models import Tea, Order
-from .serializers import TeaSerializer, OrderSerializer, OrderUpdateSerializer
+from .models import Tea, Order, Customer
+from .serializers import TeaSerializer, OrderSerializer, OrderUpdateSerializer, CustomerSerializer
 
 # Create your views here.
 def health_check(request):
@@ -67,5 +67,16 @@ class OrderViewSet(mixins.CreateModelMixin,
             instance._prefetched_objects_cache = {}
 
         return Response(OrderSerializer(instance).data)
+
+
+class CustomerViewSet(viewsets.ModelViewSet):
+    """
+    Customer management endpoints: list (array), create, partial_update, destroy
+    """
+    queryset = Customer.objects.all()
+    serializer_class = CustomerSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['name', 'phone']
+    pagination_class = None  # Return array as in spec
 
 

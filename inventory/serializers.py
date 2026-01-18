@@ -20,6 +20,20 @@ class OrderItemSerializer(serializers.ModelSerializer):
         model = OrderItem
         fields = ['tea_id', 'tea_name', 'quantity', 'price_at_sale']
 
+
+class CustomerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = getattr(globals().get('Customer', None), '__class__', None) or None
+        # We'll import Customer lazily to avoid circular import issues in editor; declare fields generically below if needed.
+        # But to be safe, import directly if available.
+        try:
+            from .models import Customer as _Customer
+            model = _Customer
+        except Exception:
+            model = None
+        fields = ['id', 'name', 'phone', 'note', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
     total_amount = serializers.DecimalField(max_digits=10, decimal_places=2, coerce_to_string=True)

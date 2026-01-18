@@ -95,7 +95,7 @@
 *   **Body**:
     ```json
     {
-      "customer_id": null,        // 可选，后续扩展用，目前传 null
+      "customer_id": null,        // 可选，客户ID，未选则传null
       "total_amount": "1600.00",  // 订单总金额 (前端计算传给后端校验，或仅作记录)
       "actual_received": "1600.00", // 实收金额
       "payment_method": "wechat", // 支付方式: wechat, alipay, cash, other
@@ -120,6 +120,10 @@
       "id": 101,
       "order_no": "ORD202601170001",
       "created_at": "2026-01-17T12:00:00Z",
+      "customer": {
+        "id": 12,
+        "name": "老张"
+      },
       ...
     }
     ```
@@ -143,7 +147,10 @@
           "actual_received": "1600.00",
           "created_at": "...",
           "note": "备注",
-          "customer_name": "散客" // 如果有 customer
+          "customer": {
+            "id": 12,
+            "name": "老张"
+          }
         },
         ...
       ]
@@ -156,6 +163,10 @@
     ```json
     {
       "id": 101,
+      "customer": {
+        "id": 12,
+        "name": "老张"
+      },
       "items": [
         {
           "tea_name": "西湖龙井",
@@ -166,6 +177,53 @@
       ...
     }
     ```
+
+## 5. 客户管理 (Customers)
+
+### 5.1 获取客户列表
+*   **Endpoint**: `GET /customers/`
+*   **Query Params**:
+    *   `search` (可选): 支持姓名/手机号模糊查询
+*   **Response**:
+    ```json
+    [
+      {
+        "id": 12,
+        "name": "老张",
+        "phone": "13800000000",
+        "note": "VIP客户"
+      },
+      ...
+    ]
+    ```
+
+### 5.2 新增客户
+*   **Endpoint**: `POST /customers/`
+*   **Body**:
+    ```json
+    {
+      "name": "老王",
+      "phone": "13900000000",
+      "note": ""
+    }
+    ```
+*   **Response**: Created Customer Object
+
+### 5.3 修改客户
+*   **Endpoint**: `PATCH /customers/{id}/`
+*   **Body**:
+    ```json
+    {
+      "name": "王小二",
+      "phone": "13900000001",
+      "note": "老客户"
+    }
+    ```
+*   **Response**: Updated Customer Object
+
+### 5.4 删除客户
+*   **Endpoint**: `DELETE /customers/{id}/`
+*   **Response**: 204 No Content
 
 ### 3.4 修改订单 (仅备注)
 *   **Endpoint**: `PATCH /orders/{id}/`
